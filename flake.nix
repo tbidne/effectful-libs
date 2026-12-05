@@ -42,14 +42,12 @@
       perSystem =
         { pkgs, ... }:
         let
-          ghc-version = "ghc9122";
+          ghc-version = "ghc9125";
           hlib = pkgs.haskell.lib;
           compiler = pkgs.haskell.packages."${ghc-version}".override {
             overrides =
               final: prev:
               {
-                Cabal-syntax_3_10_3_0 = hlib.doJailbreak prev.Cabal-syntax_3_10_3_0;
-                haskeline = prev.haskeline_0_8_4_0;
               }
               // nix-hs-utils.mkLibs inputs final [
                 "algebra-simple"
@@ -177,14 +175,7 @@
           devShells.default = hsOverlay.shellFor {
             inherit packages;
             withHoogle = true;
-            # Restore this once hlint is working again.
-            #buildInputs = (nix-hs-utils.mkBuildTools pkgsCompiler) ++ (nix-hs-utils.mkDevTools pkgsCompiler);
-            buildInputs = [
-              (hlib.dontCheck compiler.cabal-fmt)
-              (hlib.dontCheck compiler.haskell-language-server)
-              pkgs.nixfmt-rfc-style
-            ]
-            ++ (nix-hs-utils.mkBuildTools pkgsCompiler);
+            buildInputs = (nix-hs-utils.mkBuildTools pkgsCompiler) ++ (nix-hs-utils.mkDevTools pkgsCompiler);
           };
 
           apps = {
