@@ -28,6 +28,7 @@ module Effectful.FileSystem.HandleWriter.Static
     Handle,
     HandleMode (HandleModeWrite),
     CanWrite,
+    WriteStyle (..),
 
     -- * Locking
     -- $locking
@@ -89,6 +90,7 @@ import Effectful.FileSystem.Handle.Internal
     Handle (MkHandle),
     HandleMode (HandleModeWrite),
     LockedHandle,
+    WriteStyle (WriteStyleAppend, WriteStyleWrite),
   )
 import Effectful.FileSystem.Handle.Internal qualified as Internal
 import FileSystem.IO (openBinaryFileIO, withBinaryFileIO)
@@ -128,13 +130,13 @@ openBinaryFile ::
     HasCallStack
   ) =>
   OsPath ->
-  Bool ->
+  WriteStyle ->
   Eff es (Handle HandleModeWrite)
 openBinaryFile p =
   unsafeEff_
     . fmap MkHandle
     . openBinaryFileIO p
-    . Internal.appendToMode
+    . Internal.styleToMode
 
 -- | Lifted 'IO.withBinaryFile'.
 --
@@ -145,14 +147,14 @@ withBinaryFile ::
     HasCallStack
   ) =>
   OsPath ->
-  Bool ->
+  WriteStyle ->
   (Handle HandleModeWrite -> Eff es a) ->
   Eff es a
 withBinaryFile p append onHandle =
   unsafeEff $ \env -> seqUnliftIO env $ \runInIO ->
     withBinaryFileIO
       p
-      (Internal.appendToMode append)
+      (Internal.styleToMode append)
       (runInIO . onHandle . MkHandle)
 
 -- | Lifted 'IO.hClose'.

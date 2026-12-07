@@ -7,7 +7,8 @@ module Effectful.FileSystem.Handle.Internal
     Handle (..),
     unHandle,
     HandleMode (..),
-    appendToMode,
+    WriteStyle (..),
+    styleToMode,
 
     -- ** Type families
     CanRead,
@@ -202,6 +203,14 @@ liftLocked ::
 liftLocked onHandle (MkLockedHandle h) = onHandle h
 {-# INLINEABLE liftLocked #-}
 
-appendToMode :: Bool -> IOMode
-appendToMode True = AppendMode
-appendToMode False = WriteMode
+-- | Styles for write mode.
+--
+-- @since 0.1
+data WriteStyle
+  = WriteStyleAppend
+  | WriteStyleWrite
+  deriving stock (Eq, Ord, Show)
+
+styleToMode :: WriteStyle -> IOMode
+styleToMode WriteStyleAppend = AppendMode
+styleToMode WriteStyleWrite = WriteMode

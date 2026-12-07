@@ -26,6 +26,7 @@ module Effectful.FileSystem.HandleWriter.Dynamic
     Handle,
     HandleMode (HandleModeWrite),
     CanWrite,
+    WriteStyle (..),
 
     -- * Locking
     -- $locking
@@ -84,6 +85,7 @@ import Effectful.FileSystem.Handle.Internal
     Handle,
     HandleMode (HandleModeWrite),
     LockedHandle,
+    WriteStyle (WriteStyleAppend, WriteStyleWrite),
   )
 import Effectful.FileSystem.Handle.Internal qualified as Internal
 import Effectful.FileSystem.HandleWriter.Static qualified as Static
@@ -102,8 +104,8 @@ type instance DispatchOf HandleWriter = Dynamic
 --
 -- @since 0.1
 data HandleWriter :: Effect where
-  OpenBinaryFile :: OsPath -> Bool -> HandleWriter m (Handle HandleModeWrite)
-  WithBinaryFile :: OsPath -> Bool -> (Handle HandleModeWrite -> m a) -> HandleWriter m a
+  OpenBinaryFile :: OsPath -> WriteStyle -> HandleWriter m (Handle HandleModeWrite)
+  WithBinaryFile :: OsPath -> WriteStyle -> (Handle HandleModeWrite -> m a) -> HandleWriter m a
   HClose :: (CanWrite p) => Handle p -> HandleWriter m ()
   HFlush :: (CanWrite p) => Handle p -> HandleWriter m ()
   HSetFileSize :: (CanWrite p) => Handle p -> Integer -> HandleWriter m ()
@@ -169,7 +171,7 @@ openBinaryFile ::
     HasCallStack
   ) =>
   OsPath ->
-  Bool ->
+  WriteStyle ->
   Eff es (Handle HandleModeWrite)
 openBinaryFile p = send . OpenBinaryFile p
 
@@ -181,7 +183,7 @@ withBinaryFile ::
     HasCallStack
   ) =>
   OsPath ->
-  Bool ->
+  WriteStyle ->
   (Handle HandleModeWrite -> Eff es a) ->
   Eff es a
 withBinaryFile p m = send . WithBinaryFile p m
